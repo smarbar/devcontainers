@@ -7,7 +7,7 @@
   "options": {
     "kubectlVersion": {
       "type": "string",
-      "default": "1.37.4",
+      "default": "1.38.0",
       "description": "kubectl version from https://github.com/kubernetes/kubernetes/releases, or 'none' to skip it"
     },
     "helmVersion": {
