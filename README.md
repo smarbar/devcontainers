@@ -74,8 +74,8 @@ To add PowerShell modules, and fail the build if one can't be installed:
 
 - **CI** builds and tests both architectures on every pull request, and publishes from `main` and every Monday. A failed test stops publishing.
 - **Adding an image:** create `images/<name>`, add it to the `image` list in the workflow, and add a starter.
-- **Changing a feature:** raise `version` in its `devcontainer-feature.json`, or the change won't be published.
-- **Trivy, Checkov and Packer versions** are the option defaults in `iac-tools`, and the Kubernetes ones are in `k8s-tools`. Renovate opens the update PRs once its GitHub app is installed.
+- **Changing a feature:** raise `version` in its `devcontainer-feature.json`, or the change won't be published. Renovate does this in its own PRs. After merging one, let it rebase any others for the same feature before you merge them, so each gets its own version.
+- **Trivy, Checkov and Packer versions** are the option defaults in `iac-tools`, and the Kubernetes ones are in `k8s-tools`. Renovate opens the update PRs, at least 7 days after each release.
 - **GitHub pauses scheduled builds** after 60 days without activity in a public repo. Re-enable them from the Actions tab.
 
 ## Licence

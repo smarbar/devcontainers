@@ -5,6 +5,21 @@
     "helpers:pinGitHubActionDigests"
   ],
   "minimumReleaseAge": "7 days",
+  "packageRules": [
+    {
+      "description": "Raise the feature's own version with each tool update, or the change won't be published. Rebasing stops two open PRs using the same version",
+      "matchFileNames": ["features/src/*/devcontainer-feature.json"],
+      "rebaseWhen": "behind-base-branch",
+      "bumpVersions": [
+        {
+          "name": "feature version",
+          "filePatterns": ["{{packageFileDir}}/devcontainer-feature.json"],
+          "matchStrings": ["\"version\": \"(?<version>[^\"]+)\""],
+          "bumpType": "{{#if isPatch}}patch{{else}}minor{{/if}}"
+        }
+      ]
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",
