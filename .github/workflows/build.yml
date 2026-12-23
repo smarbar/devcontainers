@@ -1,0 +1,109 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 3 * * 1" # weekly, to pick up base image, apt and tool updates
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: ghcr.io/smarbar/devcontainers
+  CLI_VERSION: 0.93.0
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Lint scripts
+        run: git ls-files '*.sh' | xargs shellcheck
+      - name: Lint workflows
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+
+  # Each architecture builds on its own native runner. Nothing is pushed unless the tests pass.
+  image:
+    needs: lint
+    strategy:
+      matrix:
+        image: [azure-iac]
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+        arch: [amd64, arm64]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    env:
+      BUILD_TAG: ${{ matrix.image }}:build-${{ github.run_id }}-${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the dev container CLI
+        run: npm install -g "@devcontainers/cli@$CLI_VERSION"
+      - name: Build and test
+        run: scripts/build.sh "${{ matrix.image }}" "$REGISTRY/$BUILD_TAG"
+      - name: Vulnerability report (does not fail the build)
+        run: |
+          {
+            echo "## Fixable HIGH and CRITICAL vulnerabilities: ${{ matrix.image }} ${{ matrix.arch }}"
+            echo '```'
+            docker run --rm -u root "$REGISTRY/$BUILD_TAG" trivy rootfs / --quiet --scanners vuln \
+              --severity HIGH,CRITICAL --ignore-unfixed --skip-dirs /proc,/sys,/dev --format json |
+              jq -r '[.Results[]?.Vulnerabilities[]?] | group_by(.PkgName)[] | "\(length)\t\(.[0].PkgName)"' | sort -rn | head -50
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Log in to GHCR
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Push this architecture
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: docker push "$REGISTRY/$BUILD_TAG"
+
+  # Joins the two architectures under the public tags
+  publish:
+    needs: image
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Tag images
+        run: |
+          for dir in images/*/; do
+            image=$REGISTRY/$(basename "$dir")
+            major=$(cat "$dir/VERSION")
+            build=$image:build-$GITHUB_RUN_ID
+            docker buildx imagetools create \
+              -t "$image:$major" -t "$image:$major-$(date -u +%Y%m%d).$GITHUB_RUN_NUMBER" \
+              "$build-amd64" "$build-arm64"
+          done
+      - name: Publish features (skips versions that already exist)
+        run: |
+          npm install -g "@devcontainers/cli@$CLI_VERSION"
+          devcontainer features publish features/src --registry ghcr.io --namespace smarbar/devcontainers/features

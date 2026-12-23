@@ -1,0 +1,29 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "minimumReleaseAge": "7 days",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Tool versions in the iac-tools feature",
+      "managerFilePatterns": ["/^features/src/iac-tools/devcontainer-feature\\.json$/"],
+      "matchStringsStrategy": "any",
+      "matchStrings": [
+        "\"(?<depName>trivy)Version\": \\{\\s*\"type\": \"string\",\\s*\"default\": \"(?<currentValue>[^\"]+)\"",
+        "\"(?<depName>packer)Version\": \\{\\s*\"type\": \"string\",\\s*\"default\": \"(?<currentValue>[^\"]+)\"",
+        "\"(?<depName>checkov)Version\": \\{\\s*\"type\": \"string\",\\s*\"default\": \"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "{{#if (equals depName 'checkov')}}pypi{{else}}github-releases{{/if}}",
+      "packageNameTemplate": "{{#if (equals depName 'trivy')}}aquasecurity/trivy{{else}}{{#if (equals depName 'packer')}}hashicorp/packer{{else}}checkov{{/if}}{{/if}}",
+      "extractVersionTemplate": "^v?(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Dev container CLI used in CI",
+      "managerFilePatterns": ["/^\\.github/workflows/build\\.yml$/"],
+      "matchStrings": ["CLI_VERSION: (?<currentValue>\\S+)"],
+      "depNameTemplate": "@devcontainers/cli",
+      "datasourceTemplate": "npm"
+    }
+  ]
+}

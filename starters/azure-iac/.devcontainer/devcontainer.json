@@ -1,0 +1,11 @@
+{
+  "name": "Azure IaC",
+  "image": "ghcr.io/smarbar/devcontainers/azure-iac:1",
+  // Docker reuses an old local copy unless told to pull. Offline, this carries on with the local copy.
+  "initializeCommand": "docker pull ghcr.io/smarbar/devcontainers/azure-iac:1 || echo Using the local copy of the image",
+  // Keeps az and gh logins when the container is rebuilt. Each project gets its own, so tenants never mix.
+  "mounts": [
+    "source=azure-${devcontainerId},target=/home/vscode/.azure,type=volume",
+    "source=gh-${devcontainerId},target=/home/vscode/.config/gh,type=volume"
+  ]
+}

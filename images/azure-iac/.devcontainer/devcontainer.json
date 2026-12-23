@@ -1,0 +1,39 @@
+// Settings and extensions here are stored in the image, so every project that uses it gets them.
+{
+  "name": "Azure IaC",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/azure-cli:1": {
+      "installBicep": true
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/terraform:1": {
+      "terragrunt": "none"
+    },
+    "./iac-tools": {}
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "[terraform]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": true
+        },
+        "[terraform-vars]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": true
+        },
+        "trivy.binaryPath": "/usr/local/bin/trivy"
+      },
+      "extensions": [
+        "hashicorp.terraform",
+        "ms-azuretools.vscode-azureterraform",
+        "ms-azuretools.vscode-bicep",
+        "AquaSecurityOfficial.trivy-vulnerability-scanner"
+      ]
+    }
+  },
+  "remoteUser": "vscode"
+}
