@@ -12,6 +12,8 @@ check az-bicep az bicep version
 check gh       gh --version
 check terraform terraform version
 check tflint   tflint --version
+check tf-docs  terraform-docs --version
+check op       op --version
 check packer   packer version
 check trivy    trivy --version
 check checkov  checkov --version
@@ -56,5 +58,7 @@ rm -rf "$work"
 check chart    bash -c 'cd "$(mktemp -d)" && helm create demo >/dev/null && helm lint demo >/dev/null && helm template demo | grep -c "^kind:" | sed "s/$/ objects rendered/"'
 check kustomize bash -c 'cd "$(mktemp -d)" && printf "configMapGenerator:\n- name: demo\n  literals: [a=b]\n" > kustomization.yaml && kubectl kustomize . | grep -o "kind: ConfigMap"'
 check tf-plan  bash -c 'cd "$(mktemp -d)" && printf "output \"x\" {\n  value = 1\n}\n" > main.tf && terraform init -input=false >/dev/null && terraform validate -no-color'
+check op-run   bash -c 'DEMO=plain op run -- printenv DEMO'
+check tf-readme bash -c 'cd "$(mktemp -d)" && printf "variable \"demo_name\" {\n  type = string\n}\n" > variables.tf && terraform-docs markdown table . | grep "demo"'
 
 finish

@@ -10,7 +10,8 @@
     },
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/terraform:1": {
-      "terragrunt": "none"
+      "terragrunt": "none",
+      "installTerraformDocs": true
     },
     "ghcr.io/devcontainers/features/powershell:2": {
       "preserveHistory": false

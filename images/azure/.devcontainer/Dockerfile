@@ -1,4 +1,9 @@
+# 1Password's own image, so Renovate can track the version
+FROM 1password/op:2.43.0@sha256:8e751969bdf5aa4e809486b1c49f5aff7ef342e0e4eabe7abbfc233c22543524 AS op
+
 FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+
+COPY --from=op /usr/local/bin/op /usr/local/bin/op
 
 # Projects mount volumes here to keep logins. The folders must already belong to vscode, or the volumes end up owned by root.
 # Azure CLI uses .azure and Az PowerShell uses .Azure.

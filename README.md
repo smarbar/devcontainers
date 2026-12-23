@@ -16,7 +16,8 @@ Copy the `.devcontainer` folder from a starter into your repo, open the repo in 
 `ghcr.io/smarbar/devcontainers/azure`, on Ubuntu 24.04:
 
 - **Azure:** Azure CLI, Bicep
-- **Infrastructure as code:** Terraform, TFLint, Packer, Trivy, Checkov
+- **Infrastructure as code:** Terraform, terraform-docs, TFLint, Packer, Trivy, Checkov
+- **Secrets:** 1Password CLI
 - **Kubernetes:** kubectl, Helm, kubelogin (Entra ID sign-in for AKS), Cilium CLI, Hubble, k9s, kubecolor
 - **PowerShell 7**, with these modules:
   - Azure: Az, Az.ResourceGraph, Az.Tools.Predictor, GuestConfiguration
@@ -36,7 +37,7 @@ The VS Code terminal opens in PowerShell. Set `terminal.integrated.defaultProfil
 
 The `azure` starter keeps `az`, Az PowerShell and `gh` logins, and the Kubernetes config, in Docker volumes. Each project has its own set, so they survive a rebuild and never mix. Remove a project's volumes to clear them.
 
-If you install the 1Password CLI, the starter has an optional block that passes in a service account token from your machine, so you don't have to sign in.
+For the 1Password CLI, the starter has an optional block that passes in a service account token from your machine, so you don't have to sign in.
 
 ## Add your own setup
 
