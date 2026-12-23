@@ -1,30 +1,31 @@
 # Dev containers
 
-Ready-made dev containers for infrastructure work, for Intel/AMD and ARM machines. They contain tools only: no personal settings, credentials or customer details.
+A ready-made dev container for Azure infrastructure work, for Intel/AMD and ARM machines. It contains tools only: no personal settings, credentials or customer details.
 
-## Use one in a project
+## Use it in a project
 
 Copy the `.devcontainer` folder from a starter into your repo, open the repo in VS Code and choose **Reopen in Container**. You need Docker and the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
 
 | Starter | Use it when |
 |---|---|
-| [azure-iac](starters/azure-iac/.devcontainer/devcontainer.json) | You write Terraform or Bicep. Prebuilt, so quick to open, and updated weekly |
-| [azure-powershell](starters/azure-powershell/.devcontainer/devcontainer.json) | You write PowerShell for Azure. Also prebuilt and updated weekly |
-| [kubernetes](starters/kubernetes/.devcontainer/devcontainer.json) | You work with Kubernetes or AKS. Also prebuilt and updated weekly |
-| [azure-iac-standalone](starters/azure-iac-standalone/.devcontainer/devcontainer.json) | You write Terraform or Bicep but don't want to depend on this repo. Builds on your machine from Microsoft's image, without Trivy, Checkov or Packer |
+| [azure](starters/azure/.devcontainer/devcontainer.json) | You want everything ready to go. Prebuilt and updated weekly. The first download is large, about 6 GB on disk |
+| [azure-standalone](starters/azure-standalone/.devcontainer/devcontainer.json) | You want something smaller, or no link to this repo. Builds on your machine from Microsoft's image, with Azure CLI, Bicep, Terraform, TFLint and GitHub CLI |
 
-## Images
+## The image
 
-**`ghcr.io/smarbar/devcontainers/azure-iac`**: Azure CLI, Bicep, Terraform, TFLint, Packer, Trivy, Checkov, GitHub CLI and Git, on Ubuntu 24.04.
+`ghcr.io/smarbar/devcontainers/azure`, on Ubuntu 24.04:
 
-**`ghcr.io/smarbar/devcontainers/azure-powershell`**: PowerShell 7, Azure CLI, Bicep, GitHub CLI and Git, on Ubuntu 24.04, with these modules:
+- **Azure:** Azure CLI, Bicep
+- **Infrastructure as code:** Terraform, TFLint, Packer, Trivy, Checkov
+- **Kubernetes:** kubectl, Helm, kubelogin (Entra ID sign-in for AKS), Cilium CLI, Hubble, k9s, kubecolor
+- **PowerShell 7**, with these modules:
+  - Azure: Az, Az.ResourceGraph, Az.Tools.Predictor, GuestConfiguration
+  - Testing and docs: Pester, PSScriptAnalyzer, PSDocs.Azure
+  - PSRule, PSRule.Monitor, and the rules for Azure, Azure DevOps, CAF, GitHub and Kubernetes
+  - Data: dbatools, ImportExcel
+- **Source control:** Git, GitHub CLI
 
-- **Azure:** Az, Az.ResourceGraph, Az.Tools.Predictor, GuestConfiguration
-- **Testing and docs:** Pester, PSScriptAnalyzer, PSDocs.Azure
-- **PSRule:** PSRule, PSRule.Monitor, and the rules for Azure, Azure DevOps, CAF, GitHub and Kubernetes
-- **Data:** dbatools, ImportExcel
-
-**`ghcr.io/smarbar/devcontainers/kubernetes`**: kubectl, Helm, kubelogin (Entra ID sign-in for AKS), Cilium CLI, Hubble, k9s, kubecolor, Azure CLI, GitHub CLI and Git, on Ubuntu 24.04. kubectl supports clusters one minor version either side of its own; set `kubectlVersion` on the `k8s-tools` feature if you need another.
+The VS Code terminal opens in PowerShell. Set `terminal.integrated.defaultProfile.linux` to `bash` in your project to change that. kubectl supports clusters one minor version either side of its own.
 
 | Tag | Meaning |
 |---|---|
@@ -33,7 +34,9 @@ Copy the `.devcontainer` folder from a starter into your repo, open the repo in 
 
 ## Logins
 
-The prebuilt starters keep `az`, Az PowerShell and `gh` logins, and the Kubernetes config, in Docker volumes, one set per project, so they survive a rebuild. Remove a project's volumes to clear them.
+The `azure` starter keeps `az`, Az PowerShell and `gh` logins, and the Kubernetes config, in Docker volumes. Each project has its own set, so they survive a rebuild and never mix. Remove a project's volumes to clear them.
+
+If you install the 1Password CLI, the starter has an optional block that passes in a service account token from your machine, so you don't have to sign in.
 
 ## Add your own setup
 
@@ -66,7 +69,7 @@ To add PowerShell modules, and fail the build if one can't be installed:
 
 ## Working on this repo
 
-`scripts/build.sh azure-iac` builds the image and runs its tests. It needs Docker and the [dev container CLI](https://github.com/devcontainers/cli).
+`scripts/build.sh azure` builds the image and runs its tests. It needs Docker and the [dev container CLI](https://github.com/devcontainers/cli).
 
 - **CI** builds and tests both architectures on every pull request, and publishes from `main` and every Monday. A failed test stops publishing.
 - **Adding an image:** create `images/<name>`, add it to the `image` list in the workflow, and add a starter.

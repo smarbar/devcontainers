@@ -1,6 +1,6 @@
 // Uses only Microsoft's image and the official features, with no link to smarbar/devcontainers.
 {
-  "name": "Azure IaC",
+  "name": "Azure",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   "features": {
     "ghcr.io/devcontainers/features/azure-cli:1": {

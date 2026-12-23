@@ -8,9 +8,22 @@ check user     bash -c '[ "$(id -un)" = vscode ] && id -un'
 check pwsh     ps '$PSVersionTable.PSVersion.ToString()'
 check az       az version --query '"azure-cli"' -o tsv
 check bicep    bicep --version
+check az-bicep az bicep version
 check gh       gh --version
+check terraform terraform version
+check tflint   tflint --version
+check packer   packer version
+check trivy    trivy --version
+check checkov  checkov --version
+check kubectl  kubectl version --client
+check helm     helm version --short
+check kubelogin bash -c 'kubelogin --version | grep -i "git hash"'
+check cilium   cilium version --client
+check hubble   hubble version
+check k9s      k9s version -s
+check kubecolor kubecolor --kubecolor-version
 check git      git --version
-check logins   bash -c 'for d in .azure .Azure .config/gh; do touch ~/$d/.w && rm ~/$d/.w || exit 1; done; echo "login folders are writable"'
+check logins   bash -c 'for d in .azure .Azure .kube .config/gh; do touch ~/$d/.w && rm ~/$d/.w || exit 1; done; echo "login folders are writable"'
 
 for module in Az.Accounts Az.Resources Az.ResourceGraph GuestConfiguration dbatools ImportExcel PSDocs.Azure PSRule.Rules.Azure; do
   check "$module" ps "(Import-Module $module -PassThru | Where-Object Name -eq $module).Version.ToString()"
@@ -39,5 +52,9 @@ check PSRule   ps '$v = (Get-Module -ListAvailable PSRule).Version -join ", "; i
 # Rules only run on the storage account if PSRule can expand Bicep
 check psrule   ps "Set-Location '$work'; \$r = Invoke-PSRule -Module PSRule.Rules.Azure -InputPath main.bicep -Format File -Option @{ 'Configuration.AZURE_BICEP_FILE_EXPANSION' = \$true } -WarningAction Ignore; \$n = @(\$r | Where-Object TargetName -eq stsample001).Count; if (-not \$n) { throw 'Bicep was not expanded' }; \"ran \$n rules against Bicep\""
 rm -rf "$work"
+
+check chart    bash -c 'cd "$(mktemp -d)" && helm create demo >/dev/null && helm lint demo >/dev/null && helm template demo | grep -c "^kind:" | sed "s/$/ objects rendered/"'
+check kustomize bash -c 'cd "$(mktemp -d)" && printf "configMapGenerator:\n- name: demo\n  literals: [a=b]\n" > kustomization.yaml && kubectl kustomize . | grep -o "kind: ConfigMap"'
+check tf-plan  bash -c 'cd "$(mktemp -d)" && printf "output \"x\" {\n  value = 1\n}\n" > main.tf && terraform init -input=false >/dev/null && terraform validate -no-color'
 
 finish

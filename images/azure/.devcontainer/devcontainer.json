@@ -1,6 +1,6 @@
 // Settings and extensions here are stored in the image, so every project that uses it gets them.
 {
-  "name": "Azure IaC",
+  "name": "Azure",
   "build": {
     "dockerfile": "Dockerfile"
   },
@@ -12,11 +12,21 @@
     "ghcr.io/devcontainers/features/terraform:1": {
       "terragrunt": "none"
     },
-    "./iac-tools": {}
+    "ghcr.io/devcontainers/features/powershell:2": {
+      "preserveHistory": false
+    },
+    "./iac-tools": {},
+    // Not the official kubectl feature: it adds a volume that every project on the machine would share
+    "./k8s-tools": {},
+    // PSRule stays on 2.9.0: PSRule.Rules.Azure is built for it, and finds no Bicep files to check under PSRule 3
+    "./powershell-modules": {
+      "modules": "Az,Az.ResourceGraph,Az.Tools.Predictor,GuestConfiguration,Pester,PSScriptAnalyzer,dbatools,ImportExcel,PSDocs.Azure,PSRule@2.9.0,PSRule.Monitor,PSRule.Rules.Azure,PSRule.Rules.AzureDevOps,PSRule.Rules.CAF,PSRule.Rules.GitHub,PSRule.Rules.Kubernetes"
+    }
   },
   "customizations": {
     "vscode": {
       "settings": {
+        "terminal.integrated.defaultProfile.linux": "pwsh",
         "[terraform]": {
           "editor.defaultFormatter": "hashicorp.terraform",
           "editor.formatOnSave": true
@@ -31,7 +41,10 @@
         "hashicorp.terraform",
         "ms-azuretools.vscode-azureterraform",
         "ms-azuretools.vscode-bicep",
-        "AquaSecurityOfficial.trivy-vulnerability-scanner"
+        "ms-vscode.powershell",
+        "ps-rule.vscode-ps-rule",
+        "AquaSecurityOfficial.trivy-vulnerability-scanner",
+        "ms-kubernetes-tools.vscode-kubernetes-tools"
       ]
     }
   },

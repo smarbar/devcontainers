@@ -35,7 +35,7 @@ jobs:
     needs: lint
     strategy:
       matrix:
-        image: [azure-iac, azure-powershell, kubernetes]
+        image: [azure]
         include:
           - arch: amd64
             runner: ubuntu-24.04

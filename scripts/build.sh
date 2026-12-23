@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds and tests one image locally: scripts/build.sh azure-iac [tag]
+# Builds and tests one image locally: scripts/build.sh azure [tag]
 set -euo pipefail
 export MSYS_NO_PATHCONV=1 # stops Git Bash rewriting container paths
 
