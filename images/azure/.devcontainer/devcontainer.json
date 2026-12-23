@@ -39,6 +39,7 @@
       },
       "extensions": [
         "hashicorp.terraform",
+        "hashicorp.hcl",
         "ms-azuretools.vscode-azureterraform",
         "ms-azuretools.vscode-bicep",
         "ms-vscode.powershell",
