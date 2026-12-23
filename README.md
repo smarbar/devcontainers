@@ -10,6 +10,7 @@ Copy the `.devcontainer` folder from a starter into your repo, open the repo in 
 |---|---|
 | [azure-iac](starters/azure-iac/.devcontainer/devcontainer.json) | You write Terraform or Bicep. Prebuilt, so quick to open, and updated weekly |
 | [azure-powershell](starters/azure-powershell/.devcontainer/devcontainer.json) | You write PowerShell for Azure. Also prebuilt and updated weekly |
+| [kubernetes](starters/kubernetes/.devcontainer/devcontainer.json) | You work with Kubernetes or AKS. Also prebuilt and updated weekly |
 | [azure-iac-standalone](starters/azure-iac-standalone/.devcontainer/devcontainer.json) | You write Terraform or Bicep but don't want to depend on this repo. Builds on your machine from Microsoft's image, without Trivy, Checkov or Packer |
 
 ## Images
@@ -23,6 +24,8 @@ Copy the `.devcontainer` folder from a starter into your repo, open the repo in 
 - **PSRule:** PSRule, PSRule.Monitor, and the rules for Azure, Azure DevOps, CAF, GitHub and Kubernetes
 - **Data:** dbatools, ImportExcel
 
+**`ghcr.io/smarbar/devcontainers/kubernetes`**: kubectl, Helm, kubelogin (Entra ID sign-in for AKS), Cilium CLI, Hubble, k9s, kubecolor, Azure CLI, GitHub CLI and Git, on Ubuntu 24.04. kubectl supports clusters one minor version either side of its own; set `kubectlVersion` on the `k8s-tools` feature if you need another.
+
 | Tag | Meaning |
 |---|---|
 | `1` | Latest tested build. Tools update weekly; the number goes up if something is removed or changed in a breaking way |
@@ -30,7 +33,7 @@ Copy the `.devcontainer` folder from a starter into your repo, open the repo in 
 
 ## Logins
 
-The prebuilt starters keep `az`, Az PowerShell and `gh` logins in Docker volumes, one set per project, so they survive a rebuild. Remove a project's volumes to clear them.
+The prebuilt starters keep `az`, Az PowerShell and `gh` logins, and the Kubernetes config, in Docker volumes, one set per project, so they survive a rebuild. Remove a project's volumes to clear them.
 
 ## Add your own setup
 
@@ -47,6 +50,8 @@ Add Trivy, Checkov and Packer to any Debian or Ubuntu dev container:
 ```
 
 Set `trivyVersion`, `checkovVersion` or `packerVersion` to choose a version, or `"none"` to skip a tool.
+
+For the Kubernetes tools, use `ghcr.io/smarbar/devcontainers/features/k8s-tools:1`, which has the same kind of options.
 
 To add PowerShell modules, and fail the build if one can't be installed:
 
@@ -66,7 +71,7 @@ To add PowerShell modules, and fail the build if one can't be installed:
 - **CI** builds and tests both architectures on every pull request, and publishes from `main` and every Monday. A failed test stops publishing.
 - **Adding an image:** create `images/<name>`, add it to the `image` list in the workflow, and add a starter.
 - **Changing a feature:** raise `version` in its `devcontainer-feature.json`, or the change won't be published.
-- **Trivy, Checkov and Packer versions** are the option defaults in `iac-tools`. Renovate opens the update PRs once its GitHub app is installed.
+- **Trivy, Checkov and Packer versions** are the option defaults in `iac-tools`, and the Kubernetes ones are in `k8s-tools`. Renovate opens the update PRs once its GitHub app is installed.
 - **GitHub pauses scheduled builds** after 60 days without activity in a public repo. Re-enable them from the Actions tab.
 
 ## Licence

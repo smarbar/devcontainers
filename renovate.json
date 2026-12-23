@@ -1,12 +1,17 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
   "minimumReleaseAge": "7 days",
   "customManagers": [
     {
       "customType": "regex",
       "description": "Tool versions in the iac-tools feature",
-      "managerFilePatterns": ["/^features/src/iac-tools/devcontainer-feature\\.json$/"],
+      "managerFilePatterns": [
+        "/^features/src/iac-tools/devcontainer-feature\\.json$/"
+      ],
       "matchStringsStrategy": "any",
       "matchStrings": [
         "\"(?<depName>trivy)Version\": \\{\\s*\"type\": \"string\",\\s*\"default\": \"(?<currentValue>[^\"]+)\"",
@@ -19,9 +24,25 @@
     },
     {
       "customType": "regex",
+      "description": "Tool versions in the k8s-tools feature. The repo comes from the link in each option's description",
+      "managerFilePatterns": [
+        "/^features/src/k8s-tools/devcontainer-feature\\.json$/"
+      ],
+      "matchStrings": [
+        "\"default\": \"(?<currentValue>[^\"]+)\",\\s*\"description\": \"[^\"]*https://github\\.com/(?<depName>[^/\"]+/[^/\"]+)/releases"
+      ],
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v?(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Dev container CLI used in CI",
-      "managerFilePatterns": ["/^\\.github/workflows/build\\.yml$/"],
-      "matchStrings": ["CLI_VERSION: (?<currentValue>\\S+)"],
+      "managerFilePatterns": [
+        "/^\\.github/workflows/build\\.yml$/"
+      ],
+      "matchStrings": [
+        "CLI_VERSION: (?<currentValue>\\S+)"
+      ],
       "depNameTemplate": "@devcontainers/cli",
       "datasourceTemplate": "npm"
     }

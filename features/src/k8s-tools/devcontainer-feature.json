@@ -1,0 +1,47 @@
+{
+  "id": "k8s-tools",
+  "version": "1.0.0",
+  "name": "Kubernetes tools",
+  "description": "Installs kubectl, Helm, kubelogin, the Cilium and Hubble CLIs, k9s and kubecolor. Debian and Ubuntu images, amd64 and arm64.",
+  "documentationURL": "https://github.com/smarbar/devcontainers",
+  "options": {
+    "kubectlVersion": {
+      "type": "string",
+      "default": "1.37.4",
+      "description": "kubectl version from https://github.com/kubernetes/kubernetes/releases, or 'none' to skip it"
+    },
+    "helmVersion": {
+      "type": "string",
+      "default": "4.3.3",
+      "description": "Helm version from https://github.com/helm/helm/releases, or 'none' to skip it"
+    },
+    "kubeloginVersion": {
+      "type": "string",
+      "default": "0.2.22",
+      "description": "kubelogin version from https://github.com/Azure/kubelogin/releases, or 'none' to skip it"
+    },
+    "ciliumVersion": {
+      "type": "string",
+      "default": "0.20.3",
+      "description": "Cilium CLI version from https://github.com/cilium/cilium-cli/releases, or 'none' to skip it"
+    },
+    "hubbleVersion": {
+      "type": "string",
+      "default": "1.20.5",
+      "description": "Hubble CLI version from https://github.com/cilium/hubble/releases, or 'none' to skip it"
+    },
+    "k9sVersion": {
+      "type": "string",
+      "default": "0.60.0",
+      "description": "k9s version from https://github.com/derailed/k9s/releases, or 'none' to skip it"
+    },
+    "kubecolorVersion": {
+      "type": "string",
+      "default": "0.9.0",
+      "description": "kubecolor version from https://github.com/kubecolor/kubecolor/releases, or 'none' to skip it"
+    }
+  },
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}
