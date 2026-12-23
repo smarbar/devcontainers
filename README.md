@@ -48,3 +48,7 @@ Set `trivyVersion`, `checkovVersion` or `packerVersion` to choose a version, or 
 - **Changing a feature:** raise `version` in its `devcontainer-feature.json`, or the change won't be published.
 - **Tool versions** are the option defaults in that file. Renovate opens the update PRs once its GitHub app is installed.
 - **GitHub pauses scheduled builds** after 60 days without activity in a public repo. Re-enable them from the Actions tab.
+
+## Licence
+
+[MIT](LICENSE) for the files in this repo. The tools inside the images keep their own licences.
