@@ -25,6 +25,8 @@ check hubble   hubble version
 check k9s      k9s version -s
 check kubecolor kubecolor --kubecolor-version
 check git      git --version
+# The same situation as a project folder on Windows: a repo in /workspaces that belongs to root
+check git-owner bash -c 'sudo git init -q /workspaces/demo && git -C /workspaces/demo status -sb'
 check logins   bash -c 'for d in .azure .Azure .kube .config/gh; do touch ~/$d/.w && rm ~/$d/.w || exit 1; done; echo "login folders are writable"'
 
 for module in Az.Accounts Az.Resources Az.ResourceGraph GuestConfiguration dbatools ImportExcel PSDocs.Azure PSRule.Rules.Azure; do
