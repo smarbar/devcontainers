@@ -11,6 +11,8 @@
       "terragrunt": "none"
     }
   },
+  // On Windows, project folders appear as owned by root, and git refuses to use a repo owned by someone else
+  "postCreateCommand": "sudo git config --system --add safe.directory '/workspaces/*'",
   "customizations": {
     "vscode": {
       "extensions": [

@@ -9,3 +9,7 @@ COPY --from=op /usr/local/bin/op /usr/local/bin/op
 # Azure CLI uses .azure and Az PowerShell uses .Azure.
 RUN install -d -o vscode -g vscode /home/vscode/.azure /home/vscode/.Azure /home/vscode/.config /home/vscode/.config/gh && \
     install -d -m 700 -o vscode -g vscode /home/vscode/.kube
+
+# On Windows, project folders appear as owned by root, and git refuses to use a repo owned by someone else.
+# System config, because VS Code only copies your own .gitconfig in if the container doesn't already have one.
+RUN git config --system --add safe.directory '/workspaces/*'
