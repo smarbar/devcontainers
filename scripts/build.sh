@@ -7,8 +7,14 @@ name=${1:?usage: scripts/build.sh <image> [tag]}
 tag=${2:-ghcr.io/smarbar/devcontainers/$name:local}
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-rm -rf "images/$name/.devcontainer/iac-tools"
-cp -R features/src/iac-tools "images/$name/.devcontainer/iac-tools"
+# Copy in this repo's features that the image uses (written as "./<feature>" in its devcontainer.json)
+for feature in features/src/*/; do
+  feature=$(basename "$feature")
+  rm -rf "images/$name/.devcontainer/$feature"
+  if grep -q "\"\./$feature\"" "images/$name/.devcontainer/devcontainer.json"; then
+    cp -R "features/src/$feature" "images/$name/.devcontainer/$feature"
+  fi
+done
 
 devcontainer build --workspace-folder "images/$name" --image-name "$tag"
-docker run --rm -i -u vscode "$tag" bash -s < "images/$name/test.sh"
+cat scripts/test-lib.sh "images/$name/test.sh" | docker run --rm -i -u vscode "$tag" bash -s

@@ -1,0 +1,15 @@
+{
+  "id": "powershell-modules",
+  "version": "1.0.0",
+  "name": "PowerShell modules",
+  "description": "Installs PowerShell modules for all users, and fails the build if any can't be installed. Needs PowerShell 7.4 or later.",
+  "documentationURL": "https://github.com/smarbar/devcontainers",
+  "options": {
+    "modules": {
+      "type": "string",
+      "default": "",
+      "description": "Comma-separated module names from the PowerShell Gallery, for example 'Az,Pester'. Add @ for an exact version: 'Pester@5.9.1'"
+    }
+  },
+  "installsAfter": ["ghcr.io/devcontainers/features/powershell"]
+}

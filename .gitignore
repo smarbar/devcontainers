@@ -1,5 +1,5 @@
 # Copied in by scripts/build.sh so the image can use the feature before it is published
-images/*/.devcontainer/iac-tools/
+images/*/.devcontainer/*/
 
 # Left out so the weekly build picks up updates to the official features
 devcontainer-lock.json

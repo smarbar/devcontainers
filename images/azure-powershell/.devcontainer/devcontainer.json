@@ -1,0 +1,33 @@
+// Settings and extensions here are stored in the image, so every project that uses it gets them.
+{
+  "name": "Azure PowerShell",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/azure-cli:1": {
+      "installBicep": true
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/powershell:2": {
+      "preserveHistory": false
+    },
+    // PSRule stays on 2.9.0: PSRule.Rules.Azure is built for it, and finds no Bicep files to check under PSRule 3
+    "./powershell-modules": {
+      "modules": "Az,Az.ResourceGraph,Az.Tools.Predictor,GuestConfiguration,Pester,PSScriptAnalyzer,dbatools,ImportExcel,PSDocs.Azure,PSRule@2.9.0,PSRule.Monitor,PSRule.Rules.Azure,PSRule.Rules.AzureDevOps,PSRule.Rules.CAF,PSRule.Rules.GitHub,PSRule.Rules.Kubernetes"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "pwsh"
+      },
+      "extensions": [
+        "ms-vscode.powershell",
+        "ms-azuretools.vscode-bicep",
+        "ps-rule.vscode-ps-rule"
+      ]
+    }
+  },
+  "remoteUser": "vscode"
+}

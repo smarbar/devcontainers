@@ -8,12 +8,20 @@ Copy the `.devcontainer` folder from a starter into your repo, open the repo in 
 
 | Starter | Use it when |
 |---|---|
-| [azure-iac](starters/azure-iac/.devcontainer/devcontainer.json) | You want the prebuilt image. Quick to open and updated weekly |
-| [azure-iac-standalone](starters/azure-iac-standalone/.devcontainer/devcontainer.json) | You don't want to depend on this repo. Builds on your machine from Microsoft's image, without Trivy, Checkov or Packer |
+| [azure-iac](starters/azure-iac/.devcontainer/devcontainer.json) | You write Terraform or Bicep. Prebuilt, so quick to open, and updated weekly |
+| [azure-powershell](starters/azure-powershell/.devcontainer/devcontainer.json) | You write PowerShell for Azure. Also prebuilt and updated weekly |
+| [azure-iac-standalone](starters/azure-iac-standalone/.devcontainer/devcontainer.json) | You write Terraform or Bicep but don't want to depend on this repo. Builds on your machine from Microsoft's image, without Trivy, Checkov or Packer |
 
 ## Images
 
 **`ghcr.io/smarbar/devcontainers/azure-iac`**: Azure CLI, Bicep, Terraform, TFLint, Packer, Trivy, Checkov, GitHub CLI and Git, on Ubuntu 24.04.
+
+**`ghcr.io/smarbar/devcontainers/azure-powershell`**: PowerShell 7, Azure CLI, Bicep, GitHub CLI and Git, on Ubuntu 24.04, with these modules:
+
+- **Azure:** Az, Az.ResourceGraph, Az.Tools.Predictor, GuestConfiguration
+- **Testing and docs:** Pester, PSScriptAnalyzer, PSDocs.Azure
+- **PSRule:** PSRule, PSRule.Monitor, and the rules for Azure, Azure DevOps, CAF, GitHub and Kubernetes
+- **Data:** dbatools, ImportExcel
 
 | Tag | Meaning |
 |---|---|
@@ -22,13 +30,13 @@ Copy the `.devcontainer` folder from a starter into your repo, open the repo in 
 
 ## Logins
 
-The `azure-iac` starter keeps `az` and `gh` logins in Docker volumes, one set per project, so they survive a rebuild. Remove a project's volumes to clear them.
+The prebuilt starters keep `az`, Az PowerShell and `gh` logins in Docker volumes, one set per project, so they survive a rebuild. Remove a project's volumes to clear them.
 
 ## Add your own setup
 
 Keep personal config out of project repos. Set `dotfiles.repository` in your VS Code user settings and it's applied to every dev container you open.
 
-## Just the tools
+## Just the features
 
 Add Trivy, Checkov and Packer to any Debian or Ubuntu dev container:
 
@@ -40,13 +48,25 @@ Add Trivy, Checkov and Packer to any Debian or Ubuntu dev container:
 
 Set `trivyVersion`, `checkovVersion` or `packerVersion` to choose a version, or `"none"` to skip a tool.
 
+To add PowerShell modules, and fail the build if one can't be installed:
+
+```json
+"features": {
+  "ghcr.io/devcontainers/features/powershell:2": {},
+  "ghcr.io/smarbar/devcontainers/features/powershell-modules:1": {
+    "modules": "Az,Pester@5.9.1"
+  }
+}
+```
+
 ## Working on this repo
 
 `scripts/build.sh azure-iac` builds the image and runs its tests. It needs Docker and the [dev container CLI](https://github.com/devcontainers/cli).
 
 - **CI** builds and tests both architectures on every pull request, and publishes from `main` and every Monday. A failed test stops publishing.
+- **Adding an image:** create `images/<name>`, add it to the `image` list in the workflow, and add a starter.
 - **Changing a feature:** raise `version` in its `devcontainer-feature.json`, or the change won't be published.
-- **Tool versions** are the option defaults in that file. Renovate opens the update PRs once its GitHub app is installed.
+- **Trivy, Checkov and Packer versions** are the option defaults in `iac-tools`. Renovate opens the update PRs once its GitHub app is installed.
 - **GitHub pauses scheduled builds** after 60 days without activity in a public repo. Re-enable them from the Actions tab.
 
 ## Licence
