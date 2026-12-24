@@ -63,9 +63,15 @@ jobs:
             --severity HIGH,CRITICAL --ignore-unfixed --skip-dirs /proc,/sys,/dev --format json > trivy.json
           {
             echo "## Fixable HIGH and CRITICAL vulnerabilities: ${{ matrix.image }} ${{ matrix.arch }}"
-            echo '```'
-            jq -r '[.Results[]?.Vulnerabilities[]?] | group_by(.PkgName)[] | "\(length)\t\(.[0].PkgName)"' trivy.json | sort -rn | head -50
-            echo '```'
+            echo
+            echo "| Package | Critical | High |"
+            echo "|---|---:|---:|"
+            jq -r '
+              def count($s): map(select(.Severity == $s)) | length;
+              [.Results[]?.Vulnerabilities[]?] | group_by(.PkgName)
+              | map({name: .[0].PkgName, critical: count("CRITICAL"), high: count("HIGH")})
+              | sort_by(-.critical, -.high, .name) | .[:50][]
+              | "| \(.name) | \(.critical) | \(.high) |"' trivy.json
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Log in to GHCR
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
