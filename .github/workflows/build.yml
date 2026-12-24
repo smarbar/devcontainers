@@ -47,6 +47,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      security-events: write # for the Security tab
     env:
       BUILD_TAG: ${{ matrix.image }}:build-${{ github.run_id }}-${{ matrix.arch }}
     steps:
@@ -55,14 +56,15 @@ jobs:
         run: npm install -g "@devcontainers/cli@$CLI_VERSION"
       - name: Build and test
         run: scripts/build.sh "${{ matrix.image }}" "$REGISTRY/$BUILD_TAG"
+      # The fixed hostname matters: Trivy names Ubuntu packages after it, so a random one would reopen every alert on each build
       - name: Vulnerability report (does not fail the build)
         run: |
+          docker run --rm -u root --hostname "${{ matrix.image }}" "$REGISTRY/$BUILD_TAG" trivy rootfs / --quiet --scanners vuln \
+            --severity HIGH,CRITICAL --ignore-unfixed --skip-dirs /proc,/sys,/dev --format json > trivy.json
           {
             echo "## Fixable HIGH and CRITICAL vulnerabilities: ${{ matrix.image }} ${{ matrix.arch }}"
             echo '```'
-            docker run --rm -u root "$REGISTRY/$BUILD_TAG" trivy rootfs / --quiet --scanners vuln \
-              --severity HIGH,CRITICAL --ignore-unfixed --skip-dirs /proc,/sys,/dev --format json |
-              jq -r '[.Results[]?.Vulnerabilities[]?] | group_by(.PkgName)[] | "\(length)\t\(.[0].PkgName)"' | sort -rn | head -50
+            jq -r '[.Results[]?.Vulnerabilities[]?] | group_by(.PkgName)[] | "\(length)\t\(.[0].PkgName)"' trivy.json | sort -rn | head -50
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Log in to GHCR
@@ -75,6 +77,22 @@ jobs:
       - name: Push this architecture
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: docker push "$REGISTRY/$BUILD_TAG"
+      # One architecture is enough, as both have the same packages. linux-libc-dev is left out: it's only kernel headers,
+      # and its thousands of kernel CVEs would bury the rest. The summary above still counts them.
+      - name: Prepare results for the Security tab
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && matrix.arch == 'amd64'
+        continue-on-error: true # a problem here shouldn't stop the image being published
+        run: |
+          jq '(.Results[]? | select(.Vulnerabilities) | .Vulnerabilities) |= map(select(.PkgName != "linux-libc-dev"))' trivy.json |
+            docker run --rm -i "$REGISTRY/$BUILD_TAG" trivy convert --quiet --format sarif /dev/stdin |
+            jq 'del(.runs[].originalUriBaseIds, .runs[].results[].locations[].physicalLocation.artifactLocation.uriBaseId)' > trivy.sarif
+      - name: Send results to the Security tab
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && matrix.arch == 'amd64'
+        continue-on-error: true # a failed upload shouldn't stop the image being published
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: trivy.sarif
+          category: trivy-${{ matrix.image }}
 
   # Joins the two architectures under the public tags
   publish:
