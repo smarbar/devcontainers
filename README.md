@@ -8,7 +8,7 @@ Copy the `.devcontainer` folder from a starter into your repo, open the repo in 
 
 | Starter | Use it when |
 |---|---|
-| [azure](starters/azure/.devcontainer/devcontainer.json) | You want everything ready to go. Prebuilt and updated weekly. The first download is large, about 6 GB on disk |
+| [azure](starters/azure/.devcontainer/devcontainer.json) | You want everything ready to go. Prebuilt and updated weekly. The first download is large, about 7 GB on disk |
 | [azure-standalone](starters/azure-standalone/.devcontainer/devcontainer.json) | You want something smaller, or no link to this repo. Builds on your machine from Microsoft's image, with Azure CLI, Bicep, Terraform, TFLint and GitHub CLI |
 
 ## The image
