@@ -1,5 +1,5 @@
 # 1Password's own image, so Renovate can track the version
-FROM 1password/op:2.43.0@sha256:8e751969bdf5aa4e809486b1c49f5aff7ef342e0e4eabe7abbfc233c22543524 AS op
+FROM 1password/op:2.44.0@sha256:c10e5bcacebcfe076103a1346db6844b40951ddefb6c9c74b0f54ef7c0892a53 AS op
 
 FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
 
