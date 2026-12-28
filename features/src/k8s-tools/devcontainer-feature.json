@@ -1,6 +1,6 @@
 {
   "id": "k8s-tools",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": "Kubernetes tools",
   "description": "Installs kubectl, Helm, kubelogin, the Cilium and Hubble CLIs, k9s and kubecolor. Debian and Ubuntu images, amd64 and arm64.",
   "documentationURL": "https://github.com/smarbar/devcontainers",
@@ -17,7 +17,7 @@
     },
     "kubeloginVersion": {
       "type": "string",
-      "default": "0.2.22",
+      "default": "0.2.23",
       "description": "kubelogin version from https://github.com/Azure/kubelogin/releases, or 'none' to skip it"
     },
     "ciliumVersion": {
