@@ -1,6 +1,6 @@
 {
   "id": "iac-tools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Infrastructure as code tools",
   "description": "Installs Trivy, Checkov and Packer. Debian and Ubuntu images, amd64 and arm64.",
   "documentationURL": "https://github.com/smarbar/devcontainers",
@@ -12,7 +12,7 @@
     },
     "checkovVersion": {
       "type": "string",
-      "default": "3.4.15",
+      "default": "3.4.17",
       "description": "Checkov version, or 'none' to skip it"
     },
     "packerVersion": {
